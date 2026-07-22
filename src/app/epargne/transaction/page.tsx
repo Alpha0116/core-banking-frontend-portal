@@ -7,6 +7,7 @@ import Carte from '../../../composants/Carte';
 import ChampTexte from '../../../composants/ChampTexte';
 import Bouton from '../../../composants/Bouton';
 import BasculeTheme from '../../../composants/BasculeTheme';
+import Toast from '../../../composants/Toast';
 
 export default function NouvelleTransaction() {
   const router = useRouter();
@@ -19,6 +20,14 @@ export default function NouvelleTransaction() {
   });
   const [loading, setLoading] = useState(false);
   const [compteTrouve, setCompteTrouve] = useState<any>(null);
+  
+  const [toast, setToast] = useState<{message: string, type: 'success'|'error'|'info', visible: boolean}>({
+    message: '', type: 'info', visible: false
+  });
+  
+  const showToast = (message: string, type: 'success'|'error'|'info') => {
+    setToast({ message, type, visible: true });
+  };
 
   useEffect(() => {
     fetch('/api/proxy/epargne/comptes')
@@ -53,7 +62,7 @@ export default function NouvelleTransaction() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.compte_id) {
-      alert("Veuillez saisir un numéro de compte valide.");
+      showToast("Veuillez saisir un numéro de compte valide.", "error");
       return;
     }
     setLoading(true);
@@ -84,13 +93,14 @@ export default function NouvelleTransaction() {
       const data = await res.json();
 
       if (res.ok) {
-        alert("Transaction réussie ! L'écriture comptable a été passée automatiquement.");
-        router.push('/epargne');
+        showToast("Transaction réussie ! L'écriture comptable a été passée automatiquement.", "success");
+        setTimeout(() => router.push('/epargne'), 2000);
       } else {
-        alert(`Erreur: ${data.error || 'Impossible d\'effectuer la transaction.'}`);
+        // Fallback to error or message returned by the new business logic
+        showToast(data.message || data.error || 'Impossible d\'effectuer la transaction.', "error");
       }
     } catch (error) {
-      alert("Erreur réseau");
+      showToast("Une erreur réseau empêche la communication avec nos serveurs. Veuillez vérifier votre connexion.", "error");
     } finally {
       setLoading(false);
     }
@@ -101,6 +111,13 @@ export default function NouvelleTransaction() {
   };
 
   return (
+    <>
+    <Toast 
+      message={toast.message} 
+      type={toast.type} 
+      visible={toast.visible} 
+      onClose={() => setToast(prev => ({...prev, visible: false}))} 
+    />
     <main className="container animate-fade-in" style={{ maxWidth: '600px' }}>
       <header 
         style={{ 
@@ -199,5 +216,6 @@ export default function NouvelleTransaction() {
         </form>
       </Carte>
     </main>
+    </>
   );
 }

@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Core Banking Sécurisé - Frontend (Portail Agent & Admin)
 
-## Getting Started
+Ce dépôt contient l'interface utilisateur web (Frontend) du projet **Core Banking Sécurisé**. Il a été développé avec **Next.js** et **React** pour offrir une interface moderne, performante et responsive.
 
-First, run the development server:
+## 🎯 Objectif du Projet
+Le système global est un socle bancaire sécurisé basé sur le modèle **Zero Trust** et conforme aux réglementations de la **BCEAO**. Ce portail Frontend permet aux différents acteurs de la banque (Directeur, Agent KYC, Comptable, Analyste Crédit, Caissier et Super Admin) d'interagir avec les microservices backend de manière sécurisée et fluide.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Fonctionnalités Principales
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Authentification & Gestion des Rôles (RBAC) :** Connexion sécurisée et affichage conditionnel des modules selon le rôle de l'agent.
+- **Tableau de Bord Unifié :** Vue centralisée sur l'état de la banque avec des indicateurs BCEAO en temps réel (Ratio Crédits/Dépôts).
+- **Module KYC :** Création, validation et suivi de l'identité des clients.
+- **Module Épargne & Dépôts :** Gestion des comptes courants (DAV), dépôts à terme (DAT) et opérations de caisse.
+- **Module Crédits :** Instruction, octroi, génération d'échéanciers et suivi des remboursements.
+- **Comptabilité (Grand Livre) :** Consultation immuable des écritures comptables en partie double.
+- **Administration & Zero Trust :** 
+  - Paramétrage dynamique du moteur de crédits.
+  - Gestion des utilisateurs et de leurs accès.
+  - Audit Anti-Fraude Global (traçabilité de 100% des requêtes).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Stack Technologique
+- **Framework :** Next.js 14 / React 18
+- **Langage :** TypeScript / JavaScript
+- **Styling :** CSS Modules / Variables CSS natives (Mode Sombre / Clair géré dynamiquement)
+- **Architecture :** App Router (Next.js)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📦 Installation et Démarrage
 
-## Learn More
+1. Cloner le dépôt :
+   ```bash
+   git clone <url_du_depot_frontend>
+   cd frontend
+   ```
+2. Installer les dépendances :
+   ```bash
+   npm install
+   ```
+3. Lancer le serveur de développement :
+   ```bash
+   npm run dev
+   ```
+4. Accéder à l'application sur `http://localhost:3000`
 
-To learn more about Next.js, take a look at the following resources:
+## 🔒 Sécurité
+Dans le cadre de l'architecture Zero Trust, le frontend ne stocke aucune donnée métier sensible à long terme. Il s'appuie sur le système d'authentification et envoie des requêtes sécurisées vers l'API Gateway du backend.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+*Projet développé dans le cadre de la soutenance de conception d'une architecture Core Banking sécurisée et résiliente.*

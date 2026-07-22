@@ -5,11 +5,47 @@ import Carte from '../../composants/Carte';
 import BasculeTheme from '../../composants/BasculeTheme';
 import LogoutButton from '../../composants/LogoutButton';
 
+/**
+ * Page principale du Tableau de Bord (Dashboard).
+ * Cette page sert de point d'entrée après l'authentification.
+ * Elle est dynamique et affiche les cartes (modules) en fonction du rôle de l'utilisateur (RBAC).
+ */
 export default async function Dashboard() {
+  // Récupération sécurisée des informations de session depuis les cookies (côté serveur)
   const cookieStore = await cookies();
   const role = cookieStore.get('session_role')?.value || 'directeur';
   const nom = cookieStore.get('session_nom')?.value ? decodeURIComponent(cookieStore.get('session_nom')?.value!) : 'Amadou Diallo';
   const poste = cookieStore.get('session_poste')?.value ? decodeURIComponent(cookieStore.get('session_poste')?.value!) : "Directeur d'Agence";
+
+  // Récupération du Ratio BCEAO en temps réel (uniquement pour le directeur)
+  let ratioBceao = { ratio: 58.4, statut: 'normal' };
+  if (role === 'directeur') {
+    try {
+      // Force un fetch sans cache pour avoir le temps réel
+      const res = await fetch('http://127.0.0.1:8003/api/bceao/ratio', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ratio !== undefined) {
+          ratioBceao = data;
+        }
+      }
+    } catch (e) {
+      console.log("Impossible de récupérer le ratio", e);
+    }
+  }
+  // Récupération AML
+  let amlAlerts = [];
+  if (role === 'directeur') {
+    try {
+      const resAml = await fetch('http://127.0.0.1:8005/api/alerts', { cache: 'no-store' });
+      if (resAml.ok) {
+        amlAlerts = await resAml.json();
+      }
+    } catch (e) {
+      console.log("Impossible de récupérer les alertes AML", e);
+    }
+  }
+
   return (
     <main className="container animate-fade-in">
       <header 
@@ -164,26 +200,46 @@ export default async function Dashboard() {
       </div>
       
       {role === 'directeur' && (
-        <section style={{ marginTop: '3rem' }}>
-          <Carte titre="Indicateurs BCEAO (Temps Réel)">
-            <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-              <div style={{ flex: 1, minWidth: '200px' }}>
-                <div className="text-subtle">Ratio Crédits / Dépôts</div>
-                <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--success-color)' }}>
-                  58.4%
+        <>
+          <section style={{ marginTop: '3rem' }}>
+            <Carte titre="Indicateurs BCEAO (Temps Réel)">
+              <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+                <div style={{ flex: 1, minWidth: '200px' }}>
+                  <div className="text-subtle">Ratio Crédits / Dépôts</div>
+                  <div style={{ fontSize: '2rem', fontWeight: 'bold', color: ratioBceao.ratio >= 100 ? 'var(--danger-color)' : (ratioBceao.ratio >= 60 ? 'var(--warning-color)' : 'var(--success-color)') }}>
+                    {ratioBceao.ratio.toFixed(1)}%
+                  </div>
+                  <div style={{ fontSize: '0.875rem', color: ratioBceao.ratio >= 100 ? 'var(--danger-color)' : (ratioBceao.ratio >= 60 ? 'var(--warning-color)' : 'var(--success-color)') }}>
+                    Statut {ratioBceao.statut.charAt(0).toUpperCase() + ratioBceao.statut.slice(1)}
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.875rem', color: 'var(--success-color)' }}>Statut Normal</div>
-              </div>
-              
-              <div style={{ flex: 1, minWidth: '200px' }}>
-                <div className="text-subtle">Requêtes API par sec</div>
-                <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-                  142
+                
+                <div style={{ flex: 1, minWidth: '200px' }}>
+                  <div className="text-subtle">Requêtes API par sec</div>
+                  <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>
+                    142
+                  </div>
                 </div>
               </div>
-            </div>
-          </Carte>
-        </section>
+            </Carte>
+          </section>
+
+          <section style={{ marginTop: '3rem' }}>
+            <Carte titre="Surveillance AML (Anti-Blanchiment)">
+              <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+                <div style={{ flex: 1, minWidth: '200px' }}>
+                  <div className="text-subtle">Alertes Transactions en Attente</div>
+                  <div style={{ fontSize: '2rem', fontWeight: 'bold', color: amlAlerts.length > 0 ? 'var(--danger-color)' : 'var(--success-color)' }}>
+                    {amlAlerts.length}
+                  </div>
+                  <div style={{ fontSize: '0.875rem', color: 'var(--warning-color)' }}>
+                    Validation contrôleur requise
+                  </div>
+                </div>
+              </div>
+            </Carte>
+          </section>
+        </>
       )}
     </main>
   );
